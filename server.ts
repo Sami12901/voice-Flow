@@ -99,7 +99,7 @@ async function startServer() {
 import os, sys, zipfile
 root = os.getcwd()
 out_zip = sys.argv[1]
-skip_dirs = {'node_modules', 'dist', 'data', '.git', '.playwright-cli', '.playwright', '.aistudio', 'target', 'android', 'release-android', 'dist-release'}
+skip_dirs = {'node_modules', 'dist', 'data', '.git', '.playwright-cli', '.playwright', '.aistudio', 'aistudio', 'target', 'android', 'release-android', 'dist-release'}
 skip_files = {'bun.lock', 'package-lock.json', 'voiceflow-local-windows-kit.zip'}
 with zipfile.ZipFile(out_zip, 'w', zipfile.ZIP_DEFLATED) as zf:
     for dirpath, dirnames, filenames in os.walk(root):
