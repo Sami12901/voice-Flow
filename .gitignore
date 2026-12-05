@@ -1,0 +1,17 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+data/
+.playwright-cli/
+.playwright/
+.aistudio/
+src-tauri/target/
+android/
+release-android/
+dist-release/
+public/voiceflow-local-windows-kit.zip

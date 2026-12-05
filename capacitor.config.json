@@ -1,0 +1,12 @@
+{
+  "appId": "com.voiceflowlocal.mobile",
+  "appName": "VoiceFlow Local",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "VoiceFlow Local",
+  "description": "Offline-first AI voice dictation studio with push-to-talk capture, rule-based cleanup, personal dictionary, snippets, bilingual English/Bengali support, and hardware diagnostics.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

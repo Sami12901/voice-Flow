@@ -1,0 +1,134 @@
+name: Build Windows (.exe/.msi) & Android (.apk)
+
+on:
+  push:
+    branches: [main, master]
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: 'Publish artifacts as a GitHub Release'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Windows Installer (.exe & .msi)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust build cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run tests before packaging
+        run: npm test
+
+      - name: Build Windows NSIS (.exe) & MSI (.msi) installers
+        run: npx --yes @tauri-apps/cli@2 build --bundles nsis,msi
+
+      - name: Upload Windows Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoiceFlow-Local-Windows-Installer
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: error
+
+  build-android:
+    name: Android Mobile App (.apk)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies & build web bundle
+        run: |
+          npm install
+          npm run build
+
+      - name: Generate Android Capacitor project & configure microphone
+        run: |
+          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap add android
+          node scripts/prepare-android.mjs
+          npx cap sync android
+
+      - name: Compile installable Android APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          mkdir -p ../release-android
+          cp app/build/outputs/apk/debug/app-debug.apk ../release-android/VoiceFlow-Local-0.1.0-android.apk
+
+      - name: Upload Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoiceFlow-Local-Android-APK
+          path: release-android/*.apk
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-windows, build-android]
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.create_release == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all platform artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+
+      - name: Flatten release files
+        run: |
+          mkdir -p dist-release
+          find release-assets -type f \( -name "*.exe" -o -name "*.msi" -o -name "*.apk" \) -exec cp {} dist-release/ \;
+          ls -la dist-release
+
+      - name: Create GitHub Release with Windows & Android binaries
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v0.1.0-{0}', github.run_number) }}
+          name: VoiceFlow Local ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v0.1.0 Build #{0}', github.run_number) }}
+          body: |
+            ## VoiceFlow Local — Offline AI Voice Dictation
+
+            ### Downloads
+            - **Windows 10/11**: Download `*-setup.exe` (recommended) or `*.msi` and run to install.
+            - **Android Mobile**: Download `VoiceFlow-Local-0.1.0-android.apk` on your phone and install.
+          files: dist-release/*
