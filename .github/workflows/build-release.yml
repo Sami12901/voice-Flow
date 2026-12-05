@@ -7,11 +7,11 @@ on:
       - 'v*'
   workflow_dispatch:
     inputs:
-      create_release:
-        description: 'Publish artifacts as a GitHub Release'
+      release_tag:
+        description: 'Release tag name (e.g. v1.0.0)'
         required: false
-        default: false
-        type: boolean
+        default: 'v1.0.0'
+        type: string
 
 permissions:
   contents: write
@@ -94,7 +94,7 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
           mkdir -p ../release-android
-          cp app/build/outputs/apk/debug/app-debug.apk ../release-android/VoiceFlow-Local-0.1.0-android.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../release-android/VoiceFlow-Local-1.0.0-android.apk
 
       - name: Upload Android APK Artifact
         uses: actions/upload-artifact@v4
@@ -106,7 +106,6 @@ jobs:
   publish-release:
     name: Publish GitHub Release
     needs: [build-windows, build-android]
-    if: startsWith(github.ref, 'refs/tags/v') || inputs.create_release == true
     runs-on: ubuntu-latest
     steps:
       - name: Download all platform artifacts
@@ -123,12 +122,14 @@ jobs:
       - name: Create GitHub Release with Windows & Android binaries
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: "${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v0.1.0-build-{0}', github.run_number) }}"
-          name: "VoiceFlow Local ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v0.1.0 Build {0}', github.run_number) }}"
+          tag_name: "${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || (inputs.release_tag != '' && inputs.release_tag || format('v1.0.0-build-{0}', github.run_number)) }}"
+          name: "VoiceFlow Local ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || (inputs.release_tag != '' && inputs.release_tag || format('v1.0.0 (Build {0})', github.run_number)) }}"
+          make_latest: true
           body: |
-            ## VoiceFlow Local — Offline AI Voice Dictation
+            ## VoiceFlow Local v1.0.0 — Offline AI Voice Dictation
 
             ### Downloads
-            - **Windows 10/11**: Download `*-setup.exe` (recommended) or `*.msi` and run to install.
-            - **Android Mobile**: Download `VoiceFlow-Local-0.1.0-android.apk` on your phone and install.
+            - **Windows 10/11 (NSIS Installer)**: Download `VoiceFlow Local_1.0.0_x64-setup.exe` and run to install.
+            - **Windows 10/11 (MSI Installer)**: Download `VoiceFlow Local_1.0.0_x64_en-US.msi`.
+            - **Android Mobile**: Download `VoiceFlow-Local-1.0.0-android.apk` on your phone and install.
           files: dist-release/*

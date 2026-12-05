@@ -160,10 +160,10 @@ export function ModelsDiagnosticsView({
               GitHub Release Kit — Windows (.exe / .msi) & Android (.apk)
             </h1>
             <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-              Structured for clean GitHub publishing: pushing to <span className="font-mono">main</span> or tagging{' '}
-              <span className="font-mono">v0.1.0</span> automatically triggers{' '}
-              <span className="font-mono">.github/workflows/build-release.yml</span> to compile the native Windows Tauri installers (<span className="font-mono">.exe</span> &{' '}
-              <span className="font-mono">.msi</span>) and the installable Android Capacitor app (<span className="font-mono">.apk</span>).
+              Ready for GitHub <span className="font-mono">v1.0.0</span> release: pushing to{' '}
+              <span className="font-mono">main</span> or tagging <span className="font-mono">v1.0.0</span> automatically runs{' '}
+              <span className="font-mono">.github/workflows/build-release.yml</span> to compile and publish a GitHub Release with the native Windows installers (<span className="font-mono">.exe</span> &{' '}
+              <span className="font-mono">.msi</span>) and Android app (<span className="font-mono">.apk</span>).
             </p>
             {kitError ? (
               <p className="mt-2 text-xs font-medium text-rose-600 dark:text-rose-400">

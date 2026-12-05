@@ -1,6 +1,6 @@
 [package]
 name = "voiceflow-local"
-version = "0.1.0"
+version = "1.0.0"
 description = "Offline-first AI voice dictation studio for Windows"
 authors = ["VoiceFlow Local Contributors"]
 license = "MIT"

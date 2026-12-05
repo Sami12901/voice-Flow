@@ -18,14 +18,15 @@ git remote add origin https://github.com/<YOUR_USERNAME>/voiceflow-local.git
 git push -u origin main
 ```
 
-### Step 2 — Download Built Installers from GitHub
-- **Every push to `main`**: Open your GitHub repo → **Actions** → **Build Windows (.exe/.msi) & Android (.apk)** → download:
-  - `VoiceFlow-Local-Windows-Installer` (`VoiceFlow Local_0.1.0_x64-setup.exe` & `.msi`)
-  - `VoiceFlow-Local-Android-APK` (`VoiceFlow-Local-0.1.0-android.apk`)
-- **Automatic GitHub Release (recommended)**: Push a version tag to publish a public/private Release page with `.exe`, `.msi`, and `.apk` attached directly:
+### Step 2 — Automatic GitHub Release & Downloads
+- **Every push to `main` (or manual Actions run)**: GitHub Actions automatically compiles and publishes a **GitHub Release** (shown in the right-hand **Releases** sidebar) with all installers attached:
+  - **Windows NSIS Installer**: `VoiceFlow Local_1.0.0_x64-setup.exe`
+  - **Windows MSI Installer**: `VoiceFlow Local_1.0.0_x64_en-US.msi`
+  - **Android Mobile APK**: `VoiceFlow-Local-1.0.0-android.apk`
+- **Clean Version Tag Release (`v1.0.0`)**: Push a tag anytime to publish an official versioned Release:
   ```bash
-  git tag v0.1.0
-  git push origin v0.1.0
+  git tag v1.0.0
+  git push origin v1.0.0
   ```
 
 ---
